@@ -94,13 +94,11 @@ NAV = ('<nav class="topnav" aria-label="Dynamic El Dorado sites"><div class="wra
        '<a class="home" href="https://dynamiceldorado.com/" aria-label="Dynamic El Dorado"><img src="logo.png" alt="Dynamic El Dorado" width="107" height="34"></a>'
        '<span class="presents">presents:</span>'
        f'<a href="{GUIDE}">Live Comedy (cheap!)</a>'
-       '<a href="https://squareup.com/customer-programs/enroll/tdb8t92f3zVq">Newsletter</a>'
        f'<a href="{FORM}" target="_blank" rel="noopener">Submit your info!</a></div></nav>')
 FOOTNAV = ('<ul class="footnav">'
            '<li><a href="https://dynamiceldorado.com/">Dynamic El Dorado</a></li>'
            '<li><a href="https://directory.dynamiceldorado.com/">Directory</a></li>'
            f'<li><a href="{GUIDE}">Live Comedy Guide</a></li>'
-           '<li><a href="https://squareup.com/customer-programs/enroll/tdb8t92f3zVq">Newsletter</a></li>'
            '<li><a href="https://www.instagram.com/dynamiceldorado/">Instagram</a></li></ul>')
 
 
@@ -203,6 +201,17 @@ def llms_txt(data):
     return "\n".join(out)
 
 
+# Dec 2026: neon accent. One neon per screen, small doses. The Directory uses lime #C8FF2E.
+# On cream, neon is a fill with dark text, never text color. Never used for genre colors.
+# Injected between marker comments so every build keeps it in sync with this file.
+NEON_CSS = (
+    ':root{--neon:#C8FF2E;--on-neon:#0c2118}'
+    '.chip:hover{border-color:var(--neon)}'
+    '.chip[aria-pressed="true"]{background:var(--neon);border-color:var(--neon);color:var(--on-neon)}'
+    '.group summary h2 small{color:var(--neon)}'  # section counts sit on dark green, so neon text is allowed there
+)
+
+
 def main():
     src = PAGE.read_text(encoding="utf-8")
     data = json.loads(re.search(r'<script type="application/json" id="dir-data">(.*?)</script>', src, re.S).group(1))
@@ -221,6 +230,8 @@ def main():
     # 1. SEO tags in <head> (replace an earlier run, or insert before </head>)
     src = re.sub(r"<!--seo:start-->.*?<!--seo:end-->", "", src, flags=re.S)
     src = src.replace("</head>", seo_head(data) + "</head>", 1)
+    src = re.sub(r"<!--neon:start-->.*?<!--neon:end-->", "", src, flags=re.S)
+    src = src.replace("</head>", f"<!--neon:start--><style>{NEON_CSS}</style><!--neon:end--></head>", 1)
     if src.startswith("<!doctype html><html>"):
         src = src.replace("<html>", '<html lang="en">', 1)
     src = re.sub(r"<body>\s*<title>[^<]*</title>", "<body>", src, count=1)  # stray title from the editor copy
